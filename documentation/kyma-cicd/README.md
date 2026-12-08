@@ -125,7 +125,7 @@ In order to run the pipeline using the CI/CD service, you need to create a servi
     - Service Account Name : Choose the created service account from the dropdown.
 
         Your details page should look like this:
-        ![custer-role-binding](./cicd53.png)
+        ![custer-role-binding](./cicd53new.png)
 
     - Now click on create. You should see your newly created Role Binding
 

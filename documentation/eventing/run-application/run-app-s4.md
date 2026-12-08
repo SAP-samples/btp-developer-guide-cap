@@ -36,7 +36,23 @@ The application development and deployment is completed and now it can be tested
 
  ![Change Business Partner](./images/update-business-partner-email.png)
 
-8. Go back to your Incident Management application and refresh the page. Find the updated e-mail address displayed in the incident.
+8. Check the CAP application logs to confirm the event was received and the customer cache was refreshed:
+
+    ```sh
+    # Kyma: use the namespace selected during deployment.
+    kubectl logs deployment/incident-management-srv \
+      -n <your-namespace> \
+      -c srv \
+      --since=2h \
+      | grep -Ei 'received|BusinessPartnerID|result|error'
+
+    # Cloud Foundry:
+    cf logs incident-management-srv --recent
+    ```
+
+    Verify that the event handler logs the received Business Partner ID and the database update result. Then refresh the Incident Management application and confirm that the updated email address is displayed.
+
+9. Go back to your Incident Management application and refresh the page. Find the updated e-mail address displayed in the incident.
 
  ![Updated Business Partner](./images/updated-business-partner-email.png)
 

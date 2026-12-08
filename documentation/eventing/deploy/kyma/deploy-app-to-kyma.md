@@ -16,44 +16,7 @@ Deploy the project to Kyma runtime using Helm configurations. See [Helm](https:/
     npm i
     ```
 
-4. Create a new file called `event-mesh.json` at the root folder of the project and copy the content below.
-
-     - As **EM_NAME**, enter a speaking name for your client (e.g. inci).
-       > The value of the EM_NAME property should have maximum length of 4 characters.
-
-        ```json
-        {
-        "emname": "<EM_NAME>",
-        "version": "1.1.0",
-        "namespace": "default/incidents/1",
-        "options": {
-            "management": true,
-            "messagingrest": true,
-            "messaging": true
-        },
-        "rules": {
-            "topicRules": {
-            "publishFilter": [
-                "${namespace}/*"
-            ],
-            "subscribeFilter": [
-                "*"
-            ]
-            },
-            "queueRules": {
-            "publishFilter": [
-                "${namespace}/*"
-            ],
-            "subscribeFilter": [
-                "${namespace}/*"
-            ]
-            }
-        },
-        "authorities": [
-            "$ACCEPT_GRANTED_AUTHORITIES"
-        ]
-        }
-        ```
+4. Configure Event Mesh provisioning parameters directly in `chart/values.yaml`. A separate `event-mesh.json` file and a second manual Helm upgrade are not required for this deployment.
 
 ## Configure the Build
 
@@ -80,8 +43,6 @@ See [Environment variables](https://docs.docker.com/engine/reference/commandline
 
 2. Configure `containerize.yaml` at the root of your project:
 
-    > **Note:** Set `BP_NODE_VERSION: "22"` to pin Node.js to version 22 LTS. CAP `@sap/cds` v10 and later require Node.js 22+. Without it, the Paketo buildpack may select an incompatible Node.js version, causing the container to crash on startup.
-
     ```yaml
     _schema-version: '1.0'
     repository: <your-dockerhub-username>
@@ -94,7 +55,7 @@ See [Environment variables](https://docs.docker.com/engine/reference/commandline
             builder: builder-jammy-base
             path: gen/srv
             env:
-              BP_NODE_VERSION: "22"
+              BP_NODE_RUN_SCRIPTS: ""
       - name: incident-management-hana-deployer
         build-parameters:
           buildpack:
@@ -102,13 +63,13 @@ See [Environment variables](https://docs.docker.com/engine/reference/commandline
             builder: builder-jammy-base
             path: gen/db
             env:
-              BP_NODE_VERSION: "22"
+              BP_NODE_RUN_SCRIPTS: ""
       - name: incident-management-html5-deployer
         build-parameters:
           buildpack:
-            type: nodejs
+            type: sapse/application-content-deployer-buildpack:1.5.0
             builder: builder-jammy-base
-            path: ui-resources
+            path: .deploy/html5-deployer
     ```
 
 **Info**
@@ -118,35 +79,38 @@ The `cds up` command builds images using the [Paketo Jammy Base Builder](https:/
 
 > This section is relevant only if you are going to use SAP S/4HANA Cloud system as your remote service.
 
-Create a new file called `s4cems.json` at the root folder of the project and copy the content below.
-
- - As **emClientId**, enter a speaking name for your client (e.g. INCI).
- - As **systemName**, enter the name of your registered SAP S/4HANA Cloud system.
-
-    ```json
-        {
-        "emClientId": "<EMID>",
-        "systemName": "<SYSTEM_NAME>"
-        }
-    ```
-
 1. Navigate to `chart/Chart.yaml` file from the project root folder.
 
 2. Add the following code snippet to `Chart.yaml` to create an SAP S/4HANA Cloud extensibility service instance with messaging plan:
 
     ```yaml
     - name: service-instance
-        alias: s4-hana-cloud-messaging
-        version: ">0.0.0"
+      alias: s4-hana-cloud-messaging
+      version: ">0.0.0"
     ```
 
-3. Add the below configurations for `s4-hana-cloud` to `values.yaml`:
+3. Add the provisioning parameters for `s4-hana-cloud-messaging` to `chart/values.yaml`:
 
     ```yaml
     s4-hana-cloud-messaging:
-        serviceOfferingName: s4-hana-cloud
-        servicePlanName: messaging
+      serviceOfferingName: s4-hana-cloud
+      servicePlanName: messaging
+      parameters:
+        emClientId: <your-em-client-id>
+        systemName: <your-s4-system-name>
     ```
+
+4. Add the `api-access` service instance dependency to `chart/Chart.yaml`:
+
+    ```yaml
+    - name: service-instance
+      alias: s4-hana-cloud
+      version: ">0.0.0"
+    ```
+
+    Configure the corresponding `s4-hana-cloud` entry in `chart/values.yaml` using the complete provisioning parameters from `bupa.json`, as described in the Remote Service Integration tutorial. Supply sensitive credentials securely.
+
+> **Note:** The full single-command provisioning path for SAP S/4HANA Cloud Extensibility still requires separate validation.
 
 ## Eventing Configuration
 
@@ -156,20 +120,39 @@ Create a new file called `s4cems.json` at the root folder of the project and cop
   event-mesh:
     serviceOfferingName: enterprise-messaging
     servicePlanName: default
+    parameters:
+      emname: <em-client-name>
+      namespace: default/<your-namespace>/1
+      version: "1.1.0"
+      options:
+        management: true
+        messagingrest: true
+        messaging: true
+      rules:
+        topicRules:
+          publishFilter:
+            - "${namespace}/*"
+          subscribeFilter:
+            - "*"
+        queueRules:
+          publishFilter:
+            - "${namespace}/*"
+          subscribeFilter:
+            - "${namespace}/*"
+      authorities:
+        - "$ACCEPT_GRANTED_AUTHORITIES"
   ```
 
-  > **Note:** The SAP Service Operator will deploy this instance with the name `incident-management-event-mesh` (Helm release name + alias). You will need this full name when binding other applications — such as the mock server — to the same instance.
+  > **Note:** The `emname` parameter specifies the SAP Event Mesh client name and must be unique within the subaccount.
 
 2. Find `srv/bindings` in `values.yaml` and add the SAP Event Mesh instance:
 
   ```yaml
   srv:
     bindings:
-      event-mesh:
+      messaging:
         serviceInstanceName: event-mesh
   ```
-
-  > **Note:** The binding key (`event-mesh`) and `serviceInstanceName` here refer to the alias defined in `Chart.yaml`, not the full deployed name. After running `cds build --production`, verify the binding key in your generated `gen/chart/values.yaml` — the key may be named `messaging` depending on your CAP version, in which case the binding created in the cluster will be `incident-management-srv-messaging`.
 
 3. Add the following configuration to `chart/Chart.yaml` for SAP Event Mesh instance creation:
 
@@ -185,11 +168,6 @@ For more information about Helm and CAP, see [About CAP Helm chart](https://cap.
 
 Once all configurations are done, configure access to your container images and deploy.
 
-> **Note:** If you are redeploying with a new image version, verify that the image tag in `gen/chart/values.yaml` matches what you set in `containerize.yaml`, or pass it explicitly:
-> ```sh
-> helm upgrade incident-management ./gen/chart -n <namespace> --set global.image.tag=<image-version>
-> ```
-
 ### Configure Access to Your Container Images
 
 Add your container image settings to your `chart/values.yaml`:
@@ -201,7 +179,6 @@ global:
   domain: <your-kyma-cluster-domain>
   imagePullSecret:
     name: <image-pull-secret-name>
-  imagePullPolicy: Always
   image:
     registry: docker.io
     tag: <image-version>
@@ -216,45 +193,78 @@ html5-apps-deployer:
     repository: <your-dockerhub-username>/incident-management-html5-deployer
 ```
 
+Before running the deployment, verify that the image pull secret exists in the deployment namespace:
+
+```sh
+kubectl get secret <image-pull-secret-name> -n <your-namespace>
+```
+
+The Secret must exist in the deployment namespace and contain valid Docker Hub credentials.
+
 ## Deploy CAP Helm Chart
 
-1. Log in to your Kyma cluster.
+1. Log in to your Kyma cluster and ensure that the required service entitlements, container images, and registry credentials are available.
 
-2. Execute one of the commands below based on your integration scenario:
+2. Choose the deployment procedure based on your integration scenario.
 
-  a. For deploying the Incident Management Application together with SAP S/4HANA Cloud:
+### a. Deploy the Incident Management Application with SAP S/4HANA Cloud
 
-    ```sh
-    cds up --to k8s --namespace incidents-namespace
-    ```
+Before deployment, configure the following service instances in `chart/Chart.yaml` and provide their required provisioning parameters through the Helm chart configuration:
 
-    > After deploying, apply S/4HANA Cloud and Event Mesh bindings:
-    >
-    > ```sh
-    > helm upgrade incident-management --namespace incidents-namespace ./gen/chart \
-    > --set-file xsuaa.jsonParameters=xs-security.json \
-    > --set-file s4-hana-cloud.jsonParameters=bupa.json \
-    > --set-file s4-hana-cloud-messaging.jsonParameters=s4cems.json \
-    > --set-file event-mesh.jsonParameters=event-mesh.json
-    > ```
+- SAP S/4HANA Cloud Extensibility – `api-access`
+- SAP S/4HANA Cloud Extensibility – `messaging`
+- SAP Event Mesh – `default`
 
-  b. For deploying the Incident Management Application together with Mock Server:
+The SAP Event Mesh parameters are configured directly in `chart/values.yaml`. The S/4HANA Cloud service instances must also have their required configuration available during the initial installation, rather than relying on a later manual Helm upgrade.
 
-    ```sh
-    cds up --to k8s --namespace incidents-namespace
-    ```
+Run:
 
-    > After deploying, apply Event Mesh binding:
-    >
-    > ```sh
-    > helm upgrade incident-management --namespace incidents-namespace ./gen/chart \
-    > --set-file xsuaa.jsonParameters=xs-security.json \
-    > --set-file event-mesh.jsonParameters=event-mesh.json
-    > ```
+```sh
+cds up --to k8s --namespace <your-namespace>
+```
 
-This installs the Helm chart from the chart folder with the release name ***incident-management*** in the namespace ***incidents-namespace***. The namespace is created automatically if it does not exist.
+The intended single-command deployment provisions the configured services and deploys the CAP application through Helm.
 
-> **Tip:** With `cds up --to k8s`, you can deploy a new application as well as update an existing deployment.
+> **Note:** Single-command provisioning of the SAP S/4HANA Cloud Extensibility `api-access` and `messaging` instances still requires separate validation. Do not omit their provisioning parameters. Sensitive credentials must be supplied securely.
+
+### b. Deploy the Incident Management Application with Mock Server / SAP Event Mesh
+
+Configure the SAP Event Mesh service instance directly in `chart/values.yaml` and retain the `event-mesh` dependency in `chart/Chart.yaml`.
+
+Ensure the CAP application includes the following service binding:
+
+```yaml
+srv:
+  bindings:
+    messaging:
+      serviceInstanceName: event-mesh
+```
+
+Run:
+
+```sh
+cds up --to k8s --namespace <your-namespace>
+```
+
+The mock Business Partner service, when used, must be configured and run separately.
+
+### Deployment Result
+
+The application is deployed to the specified Kubernetes namespace. Ensure that the namespace exists and is configured before deployment.
+
+Verify the deployment:
+
+```sh
+helm status incident-management -n <your-namespace>
+
+kubectl get serviceinstances -n <your-namespace>
+
+kubectl get servicebindings -n <your-namespace>
+
+kubectl get pods,jobs -n <your-namespace>
+```
+
+For SAP Event Mesh, verify that the ServiceInstance and ServiceBinding have `READY=True`.
 
 The outcome of installation will look something like this:
 

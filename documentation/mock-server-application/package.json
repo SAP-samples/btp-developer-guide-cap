@@ -6,12 +6,12 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
-    "@cap-js-community/odata-v2-adapter": "^1.16.1",
-    "@cap-js/sqlite": "^3.1.1",
-    "@sap/cds": "^10.1.1",
+    "@cap-js-community/odata-v2-adapter": "^1.16",
+    "@cap-js/sqlite": "^3",
+    "@sap/cds": "^10",
     "@sap/xb-msg-amqp-v100": "^0.9.58",
     "cds-swagger-ui-express": "^0.11.0",
-    "express": "^5.2.1"
+    "express": "^5"
   },
   "scripts": {
     "start": "NODE_ENV=development cds-serve --with-mocks --in-memory"

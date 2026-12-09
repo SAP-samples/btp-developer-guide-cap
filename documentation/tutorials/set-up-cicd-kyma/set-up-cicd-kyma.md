@@ -349,54 +349,49 @@ To run the pipeline using the SAP Continuous Integration and Delivery service, y
 
 </details>
 
-<details>
+### Prepare pom.xml and package.json
+
+<details open>
 <summary>Java</summary>
 
-1. Open the **package.json** file in your project root folder.
+1. Open the **srv/pom.xml** file in your project root folder.
 
-2. Add `"@cap-js/sqlite": "^1"` as a `devDependency` and the script `"cds-build": "npm install --include=dev && cds build --production"` to the **package.json** file:
+2. Add the following execution to the `cds-maven-plugin` configuration to run `cds build --production` as part of the Maven build:
 
-    ```json
-    {
-        "name": "incident-management",
-        ...
-        "dependencies": {
-            ...
-        },
-        "devDependencies": {
-            "@cap-js/sqlite": "^1",
-            ...
-        },
-        "scripts": {
-            ...
-            "cds-build": "npm install --include=dev && cds build --production"
-        },
-        ...
-    }
+    ```xml
+    <execution>
+        <id>cds.build.production</id>
+        <goals><goal>cds</goal></goals>
+        <configuration>
+            <commands>
+                <command>build --production</command>
+            </commands>
+        </configuration>
+    </execution>
     ```
-3. In VS Code, choose **Terminal** &rarr; **New Terminal** and run `npm add -D @sap/cds-dk` to add `@sap/cds-dk` as a `devDependency` in the **package.json** file.
-   
-4. Navigate to the **db** folder and run the following command:
+
+    > Running `mvn install` triggers all plugin executions defined in `srv/pom.xml`, which includes the `cds.build.production` execution above.
+
+3. Navigate to the **db** folder and run the following command:
 
     ```bash
     npm install
     ```
 
-5. Open **db/package.json** and remove the `"build": "npm i && npx cds build .. --for hana --production"` line from `scripts`.
+4. Open **db/package.json** and remove the `"build": "npm i && npx cds build .. --for hana --production"` line from `scripts`; the resulting `scripts` object in the example below should contain only the `start` entry.
 
     ```json[6]
     {
         "name": "deploy",
         ...
         "scripts": {
-          "start": "node node_modules/@sap/hdi-deploy/deploy.js --use-hdb",
-          "build": "npm i && npx cds build .. --for hana --production"
+          "start": "node node_modules/@sap/hdi-deploy/deploy.js --use-hdb"
         },
         ...
     }
     ```
 
-6. Make sure to commit and push your changes to the remote repository.
+5. Make sure to commit and push your changes to the remote repository.
 
 </details>
 
@@ -582,7 +577,7 @@ To run the pipeline using the SAP Continuous Integration and Delivery service, y
 
 5. Select **maven** from the dropdown in the **Build Tool** field.
 
-6. Select **Java 21** from the dropdown in the **Build Tool Version** field. 
+6. Select **Java 25** from the dropdown in the **Build Tool Version** field. 
 
 7. In the **CNB Build** section, enter the URL of your container registry in the **Container Registry URL** field (for example, https://index.docker.io if you're using Docker Hub).
 

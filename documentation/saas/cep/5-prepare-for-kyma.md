@@ -200,7 +200,7 @@ _schema-version: '1.0'
 repository: <your-dockerhub-username>
 tag: <image-version>
 before-all:
-  - cp -f resources/cdm.json app/html5-deployer/resources/cdm.json
+  - cp -f resources/cdm.json .deploy/html5-deployer/resources/cdm.json
 modules:
   - name: incident-management-html5-deployer
     build-parameters:

@@ -60,7 +60,7 @@ In this tutorial, you learn how to deploy the Incident Management application in
 
     >- Make sure to replace `<your-container-registry>` with your docker server URL. 
     > 
-    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](deploy-to-kyma) to reflect the changes in the Incident Management app. 
+    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](https://developers.sap.com/tutorials/deploy-to-kyma.html) to reflect the changes in the Incident Management app. 
 
     > Looking for your docker server URL?
     
@@ -70,7 +70,7 @@ In this tutorial, you learn how to deploy the Incident Management application in
     > cat ~/.docker/config.json
     > ```
 
-    > In case you're using Docker Hub as your container registry, replace the placeholder `<your-container-registry>` with your Docker Hub user ID.
+    > In case you’re using Docker Hub as your container registry, replace the placeholder `<your-container-registry>` with your Docker Hub user ID.
 
     > The pack CLI builds the image that contains the build result in the **gen/srv** folder and the required npm packages by using the [Cloud Native Buildpack for Node.JS](https://github.com/paketo-buildpacks/nodejs) provided by Paketo.
 
@@ -100,7 +100,7 @@ In this tutorial, you learn how to deploy the Incident Management application in
 
     >- Make sure to replace `<your-container-registry>` with the link to your container registry and keep in mind that `<image-version>` is a string. 
     
-    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](deploy-to-kyma) to reflect the changes in the Incident Management app. 
+    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](https://developers.sap.com/tutorials/deploy-to-kyma.html) to reflect the changes in the Incident Management app. 
     
     > Looking for your docker server URL?
     
@@ -110,7 +110,7 @@ In this tutorial, you learn how to deploy the Incident Management application in
     > cat ~/.docker/config.json
     > ```
 
-    > In case you're using Docker Hub as your container registry, replace the placeholder `<your-container-registry>` with your Docker Hub user ID.
+    > In case you’re using Docker Hub as your container registry, replace the placeholder `<your-container-registry>` with your Docker Hub user ID.
 
 Since the database image is unchanged, you don't need to build it again.
 

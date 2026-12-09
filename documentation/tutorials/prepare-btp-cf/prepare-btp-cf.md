@@ -194,10 +194,12 @@ Follow these steps to create an SAP HANA Cloud service instance in the cockpit:
 
 11. At **SAP HANA Database Availability Zone and Replicas**, choose again **Next Step**.
 
-12. Select the **Allow all IP addresses** radio button, and choose **Review and Create** to review your SAP HANA Cloud instance configuration.
+12. Select the **Only IP addresses from Cloud Foundry in BTP Region** radio button, and choose **Review and Create** to review your SAP HANA Cloud instance configuration.
 
       <!-- border; size:540px -->
       ![Create SAP HANA DB Step 3](./create-hana-db3.png)
+
+> For More Security, you can also limit only IP addresses your applications connect from.
 
 13. Choose **Create Instance**.
 

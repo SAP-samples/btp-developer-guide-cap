@@ -142,7 +142,7 @@ First, you create a service instance for the SAP S/4HANA Cloud Extensibility ser
 
     >- Make sure to replace `<your-container-registry>` with your docker server URL. 
     > 
-    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](deploy-to-kyma) to reflect the changes in the Incident Management app. 
+    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](https://developers.sap.com/tutorials/deploy-to-kyma.html) to reflect the changes in the Incident Management app. 
 
     > Looking for your docker server URL?
     
@@ -182,7 +182,7 @@ First, you create a service instance for the SAP S/4HANA Cloud Extensibility ser
 
     >- Make sure to replace `<your-container-registry>` with your docker server URL. 
     > 
-    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](deploy-to-kyma) to reflect the changes in the Incident Management app.  
+    >- Keep in mind that `<new-image-version>` is a string that’s different from the string defined in [Deploy in Kyma Runtime](https://developers.sap.com/tutorials/deploy-to-kyma.html) to reflect the changes in the Incident Management app.  
     
     > Looking for your docker server URL?
     
